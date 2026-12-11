@@ -279,7 +279,8 @@ body.sb-collapsed #sbCollapseIc{transform:rotate(180deg)}
 .inp:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ring)}
 textarea.inp{resize:vertical;min-height:64px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-.form-err{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:13.5px;margin-bottom:14px;display:none}
+.form-err{background:var(--errbg);border:1.5px solid var(--errline);color:var(--err);font-weight:600;border-radius:14px;padding:10px 14px;font-size:13.5px;margin-bottom:14px;display:none}
+.inp.inp-bad,.inp.inp-bad:focus{border-color:var(--err);box-shadow:0 0 0 3px var(--errbg)}
 .form-err.show{display:block}
 .check{display:flex;align-items:center;gap:8px;font-size:14px}
 .check input{width:17px;height:17px;accent-color:var(--ink)}
@@ -5922,10 +5923,22 @@ function openContribModal(gid,mode){
   onMount:function(){
     $('#fCon').addEventListener('submit',function(e){e.preventDefault();$('#cSave').click();});
     $('#cAmt').focus();
+    const errEl=$('#fConErr'),inp=$('#cAmt'),fld=inp.closest('.field');
+    const overMsg='You can '+(putIn?'put in':useSav?'use':'take out')+' up to '+money(max)+'.';
+    function bad(msg){errEl.textContent=msg;errEl.classList.add('show');inp.classList.add('inp-bad');
+      fld.classList.remove('shake');void fld.offsetWidth;fld.classList.add('shake');
+      try{if(navigator.vibrate)navigator.vibrate(40);}catch(e){}}
+    function good(){errEl.classList.remove('show');inp.classList.remove('inp-bad');}
+    /* Check while typing: a digit that makes it too big shows the red warning and shakes the box. */
+    inp.addEventListener('input',function(){
+      const v=parseFloat(inp.value);
+      if(inp.value!==''&&(!isFinite(v)||v<0))bad('Enter a valid amount.');
+      else if(isFinite(v)&&v>max+0.005)bad(overMsg);else good();
+    });
     $('#cSave').addEventListener('click',function(){
-      const amt=round2(parseFloat($('#cAmt').value));const errEl=$('#fConErr');
-      if(!isFinite(amt)||amt<=0){errEl.textContent='Enter an amount above zero.';errEl.classList.add('show');return;}
-      if(amt>max+0.005){errEl.textContent='You can take out up to '+money(max)+'.';errEl.classList.add('show');return;}
+      const amt=round2(parseFloat(inp.value));
+      if(!isFinite(amt)||amt<=0){bad('Enter an amount above zero.');return;}
+      if(amt>max+0.005){bad(overMsg);return;}
       mutate(function(){
         if(useSav){const acc=walletId();
           state.transactions.push({id:uid('TXN'),date:TODAY(),type:'refund',description:'Used from savings',amount:amt,category:'Savings',fromAccount:null,toAccount:acc,method:'',notes:'',tags:[],recurringId:null,refundOf:null});}

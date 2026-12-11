@@ -1,6 +1,6 @@
 /* Badyet offline helper. Keeps the app itself on the device so it opens without
    internet. Your data is never stored here: requests to Google are not touched. */
-const CACHE = 'badyet-04ccbcd779';
+const CACHE = 'badyet-d887123bd6';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-192.png',
   './assets/icon-maskable-512.png', './assets/apple-touch-icon.png', './assets/favicon-32.png'];
