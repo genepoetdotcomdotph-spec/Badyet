@@ -939,6 +939,42 @@ button.bk-row:hover{background:var(--mist)}
 .pal i{display:block;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);position:relative;overflow:hidden}
 .pal i b{position:absolute;left:0;right:0;bottom:0;height:50%}
 .pal[aria-checked="true"]{color:var(--ink)}.pal[aria-checked="true"] i{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ---- density: less empty space, same tap sizes (rows and buttons stay 44px+) ---- */
+.bk-card{padding:14px 18px}
+.bk-left .bk-v{font-size:36px}
+.tanks-grid{gap:8px;margin-top:12px}
+.tank-card{border-color:transparent;padding:4px;border-radius:20px;gap:6px}
+.tank-card:hover{border-color:transparent;box-shadow:none}
+.tank-card:hover .tank-vessel,.tank-card:focus-visible .tank-vessel{box-shadow:0 0 0 3px var(--ring)}
+.tank-card .tank-top{margin:0 2px}
+.tank-vessel{height:104px}
+.panel-head{padding:14px 18px 4px}
+.panel-body{padding:8px 18px 14px}
+.recent .row-tx,.hist .row-tx{padding:8px 2px;min-height:52px;gap:10px}
+.row-tx .ic{width:34px;height:34px;border-radius:10px}
+.hist-day{padding:12px 2px 2px}
+.hist-chips{gap:6px;margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-2px;padding:0 2px}
+.hist-chips::-webkit-scrollbar{display:none}
+.hist-chips button{flex:none;min-height:40px;padding:0 13px}
+.hist-count{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.empty{padding:22px 12px}
+.field{margin-bottom:10px}
+.field label{margin-bottom:4px}
+.form-err{margin-bottom:10px}
+.modal-head{padding:16px 18px 2px 20px}
+.modal-body{padding:8px 20px 10px}
+.modal-foot{padding:4px 20px 18px}
+#view{padding-top:4px}
+@media(max-width:900px){
+  #view{padding-top:0}
+  .tank-vessel{height:92px}
+  .bk-left .bk-v{font-size:32px}
+  .panel-head{padding:8px 0 2px}
+  .panel-body{padding:4px 0 10px}
+  .bk-card{padding:2px 0 4px}
+  .tanks-grid{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -3939,7 +3975,7 @@ RENDER.dashboard=function(){
       '<div class="bk-sub">'+(m.income>0?'from '+money(m.income)+' income':'Add your income to start')+'</div></div></div>'+
   '</div>'+
   bucketTanksHTML(m)+
-  '<div class="panel recent" style="margin-top:16px"><div class="panel-head"><h3>Recent</h3>'+(recent.length?'<button class="link" style="margin-left:auto" data-act="nav" data-sec="history">See all</button>':'')+'</div><div class="panel-body" style="padding-top:0">'+
+  '<div class="panel recent" style="margin-top:12px"><div class="panel-head"><h3>Recent</h3>'+(recent.length?'<button class="link" style="margin-left:auto" data-act="nav" data-sec="history">See all</button>':'')+'</div><div class="panel-body" style="padding-top:0">'+
     (recent.length?recent.map(txRow).join(''):'<div class="empty">Nothing added this month yet.<br>Tap the <b>Income</b> tank when you get paid, then the other tanks as you spend.</div>')+
   '</div></div>';
 };
@@ -3957,8 +3993,8 @@ RENDER.history=function(){
   return '<div class="panel hist"><div class="panel-body">'+
     '<div class="hist-chips" role="tablist">'+[['','All'],['income','Income']].concat(BUCKETS.map(function(b){return [b,BUCKET_CAT[b]];})).map(function(x){
       return '<button data-act="hist-bucket" data-b="'+x[0]+'"'+(h.b===x[0]?' class="on"':'')+'>'+x[1]+'</button>';}).join('')+'</div>'+
-    '<input class="inp" data-inp="hist-q" placeholder="Search (e.g. Jollibee)" aria-label="Search" value="'+esc(h.q||'')+'" style="margin-bottom:4px">'+
-    '<div class="note" style="margin:8px 0 0">'+list.length+' entr'+(list.length===1?'y':'ies')+(h.b?' · total '+money(Math.abs(tot)):'')+'</div>'+
+    '<input class="inp" data-inp="hist-q" placeholder="Search (e.g. Jollibee)" aria-label="Search" value="'+esc(h.q||'')+'">'+
+    '<div class="hist-count">'+list.length+' entr'+(list.length===1?'y':'ies')+(h.b?' · total '+money(Math.abs(tot)):'')+'</div>'+
     (rows||'<div class="empty">Nothing here for this month.</div>')+
   '</div></div>';
 };
@@ -4093,7 +4129,7 @@ RENDER.analytics=function(){
     '</div></div>'+
   '</div>'+
 
-  '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Unusual Spending</h3></div><div class="panel-body" style="padding-top:8px">'+
+  '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>Unusual Spending</h3></div><div class="panel-body" style="padding-top:8px">'+
     ((anoms.length||txAnoms.length)?
       anoms.map(function(a){return '<div class="insight warn"><div class="ii">'+I('alert',17)+'</div><div class="tx"><b>'+esc(a.cat)+' is running '+Math.round((a.spent/a.avg-1)*100)+'% above usual</b><span>'+money(a.spent)+' this month vs a '+base.__months+'-month average of '+money(a.avg)+' (rule: more than 150% and at least '+money(1000)+' above).</span>'+
       '<div class="act-row"><button class="btn btn-sm" data-act="drill" data-cat="'+esc(a.cat)+'" data-from="'+monthStart(k)+'" data-to="'+monthEnd(k)+'">Inspect</button><button class="btn btn-sm btn-ghost" data-act="ins-dismiss" data-key="anom:'+esc(a.cat)+':'+k+'">Dismiss for this month</button></div></div></div>';}).join('')+
@@ -4153,7 +4189,7 @@ function fcOutHTML(){
 }
 RENDER.forecast=function(){
   const sc=ui.scenario;
-  return '<div class="panel" style="margin-bottom:16px"><div class="panel-body">'+
+  return '<div class="panel" style="margin-bottom:12px"><div class="panel-body">'+
   '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">'+
     '<div class="seg">'+[[1,'Rest of month'],[3,'3 months'],[6,'6 months'],[12,'12 months']].map(function(h){return '<button data-act="fc-horizon" data-h="'+h[0]+'"'+(ui.fc.horizon===h[0]?' class="on"':'')+'>'+h[1]+'</button>';}).join('')+'</div>'+
     '<span class="note" style="flex:1;min-width:220px">Everything after today is an estimate.</span>'+
@@ -4218,7 +4254,7 @@ RENDER.debt=function(){
     const pays=state.transactions.filter(function(t){return (t.type==='cc_payment'||t.type==='transfer')&&t.toAccount===a.id;}).sort(function(x,y){return x.date<y.date?1:-1;}).slice(0,5);
     const est=payoffEstimate(bal,a.apr,a.plannedPayment||a.minPayment);
     const estTxt=est?(est.ok?(est.months+' months \u00b7 ~'+money(est.interest)+' interest'):('<span class="neg">'+esc(est.reason)+'</span>')):(bal>0?'Set a planned payment':'\u2014');
-    return '<div class="panel" style="margin-bottom:16px"><div class="panel-body">'+
+    return '<div class="panel" style="margin-bottom:12px"><div class="panel-body">'+
     '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">'+
     '<div style="flex:1;min-width:220px"><h3>'+I(a.type==='credit'?'card':'wallet',16)+' '+esc(a.name)+'</h3>'+
     '<div class="num" style="font-size:24px;font-weight:800;color:'+(bal>0?'var(--red)':'var(--teal)')+'">'+money(Math.abs(bal))+'</div>'+
@@ -4304,7 +4340,7 @@ RENDER.accounts=function(){
     '<button class="btn btn-sm" data-act="acc-arch" data-id="'+esc(a.id)+'">'+(a.archived?'Restore':'Archive')+'</button>'+
     (n===0?'<button class="icon-btn danger" data-act="acc-del" data-id="'+esc(a.id)+'" title="Delete (no transactions)">'+I('trash',15)+'</button>':'')+
     '</div></div></div>';};
-  return '<div class="panel" style="margin-bottom:16px"><div class="panel-body"><div class="statrail">'+
+  return '<div class="panel" style="margin-bottom:12px"><div class="panel-body"><div class="statrail">'+
   '<div class="stat"><div class="lb">Available cash & deposits</div><div class="vl num pos">'+money(cash)+'</div></div>'+
   '<div class="stat"><div class="lb">of which savings</div><div class="vl num">'+money(round2(assets.filter(function(a){return a.type==='savings'&&!a.archived;}).reduce(function(s,a){return s+accountBalance(a.id);},0)))+'</div></div>'+
   '<div class="stat"><div class="lb">Credit card debt</div><div class="vl num neg">'+money(round2(liabs.filter(function(a){return a.type==='credit'&&!a.archived;}).reduce(function(s,a){return s+accountBalance(a.id);},0)))+'</div></div>'+
@@ -4322,10 +4358,10 @@ RENDER.accounts=function(){
 function ordinal(n){const v=n%100;return n+((v>10&&v<14)?'th':(['th','st','nd','rd'][n%10]||'th'));}
 RENDER.settings=function(){
   const s=state.settings;
-  return '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Appearance</h3></div><div class="panel-body">'+
+  return '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>Appearance</h3></div><div class="panel-body">'+
     '<div class="field" style="margin:0"><label>Color Theme</label><div class="seg theme-seg" role="radiogroup" aria-label="Color theme">'+[['light','sun','Light'],['dark','moon','Dark'],['auto','auto','Auto']].map(function(o){return '<button role="radio" aria-checked="'+(s.theme===o[0])+'" data-act="set-theme" data-v="'+o[0]+'"'+(s.theme===o[0]?' class="on"':'')+'>'+I(o[1],16)+' '+o[2]+'</button>';}).join('')+'</div>'+
     '<div class="hint">Auto follows your phone or computer.</div></div>'+
-    '<div class="field" style="margin:16px 0 0"><label>Colors</label><div class="pal-row" role="radiogroup" aria-label="Colors">'+
+    '<div class="field" style="margin:12px 0 0"><label>Colors</label><div class="pal-row" role="radiogroup" aria-label="Colors">'+
       PALETTES.map(function(p){const on=(s.palette||'mono')===p[0];
         return '<button class="pal" role="radio" aria-checked="'+on+'" data-act="set-palette" data-p="'+p[0]+'"><i style="background:'+p[3]+'"><b style="background:'+p[2]+'"></b></i>'+p[1]+'</button>';}).join('')+
     '</div></div>'+
@@ -4333,7 +4369,7 @@ RENDER.settings=function(){
   installPanelHTML()+
   pinPanelHTML()+
   backupPanelHTML()+
-  '<div style="text-align:center;margin:22px 0 6px">'+
+  '<div style="text-align:center;margin:12px 0 0">'+
     (state.isDemo?'<button class="link" data-act="set-wipe">Clear sample data</button>':'<button class="link" style="color:var(--red)" data-act="set-wipe">Erase all my data</button>')+
   '</div>';
 };
@@ -5916,8 +5952,7 @@ function openContribModal(gid,mode){
   const max=useSav||putIn?savingsPool().free:g0.saved;
   openModal({title:useSav?'Use savings':putIn?'Put money in \u201c'+esc(g0.name)+'\u201d':'Take out of \u201c'+esc(g0.name)+'\u201d',body:
   '<form id="fCon" novalidate><div class="form-err" id="fConErr"></div>'+
-  '<div class="field"><label>Amount (\u20b1)</label><input type="number" class="inp" id="cAmt" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></div>'+
-  '<div class="note" style="margin-bottom:10px">'+(putIn?'Up to <b>'+money(max)+'</b> (savings not in a goal).':useSav?'Up to <b>'+money(max)+'</b> (savings not in a goal). It goes back to what\u2019s Left on Home.':'Up to <b>'+money(max)+'</b>. It stays in your savings, just not in this goal.')+'</div>'+
+  '<div class="field"><label>Amount (\u20b1)</label><input type="number" class="inp" id="cAmt" step="0.01" min="0" inputmode="decimal" placeholder="Up to '+money(max)+'"></div>'+
   '</form>',
   foot:'<button class="btn" data-act="modal-close">Cancel</button><button class="btn btn-primary" id="cSave">'+(useSav?'Use':putIn?'Put in':'Take out')+'</button>',
   onMount:function(){
@@ -6611,7 +6646,7 @@ function backupPanelHTML(){
 }
 function syncPanelHTML(){
   if(Sync.hosted){
-    return '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>'+I('sheet',16)+' Google Sheet storage</h3><span class="badge b-ok">connected</span></div><div class="panel-body">'+
+    return '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>'+I('sheet',16)+' Google Sheet storage</h3><span class="badge b-ok">connected</span></div><div class="panel-body">'+
     '<div class="note teal" style="margin-bottom:12px">'+I('check',15)+' This app is published straight from your Google Sheet, so it reads and writes your sheet directly \u2014 no link to paste and nothing to connect. Changes you make in the sheet appear here within about 15 seconds.</div>'+
     '<div class="grid g-2" style="margin-bottom:6px"><div>'+
     '<div class="kv"><span class="k">Last synced</span><span class="v">'+(Sync.lastOk?agoTxt(Sync.lastOk):'\u2014')+'</span></div>'+
@@ -6627,12 +6662,12 @@ function syncPanelHTML(){
     '<button class="btn" data-act="sync-overwrite">'+I('ul',15)+' Re-upload app data to sheet</button></div>'+
     '</div></div>';
   }
-  if(!Sync.url)return '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>'+I('sheet',16)+' Google Sheet storage</h3><span class="badge b-mut">not connected</span></div><div class="panel-body">'+
+  if(!Sync.url)return '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>'+I('sheet',16)+' Google Sheet storage</h3><span class="badge b-mut">not connected</span></div><div class="panel-body">'+
     '<p style="font-size:13.5px;margin-bottom:12px">Save all your data in your Google Sheet and edit it from anywhere. Changes flow both ways automatically.</p>'+
     '<button class="btn btn-teal" data-act="sync-setup">'+I('link',15)+' Connect Google Sheet</button></div></div>';
   const st=Sync.status;
   const badge=st==='error'?'<span class="badge b-over">problem</span>':(Sync.pending||Sync.busy)?'<span class="badge b-watch">saving\u2026</span>':'<span class="badge b-ok">connected</span>';
-  return '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>'+I('sheet',16)+' Google Sheet storage</h3>'+badge+'</div><div class="panel-body">'+
+  return '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>'+I('sheet',16)+' Google Sheet storage</h3>'+badge+'</div><div class="panel-body">'+
   (st==='error'?'<div class="alert-inline">'+I('alert',16)+'<span><b>Last sync failed:</b> '+esc(Sync.err)+'</span></div>':'')+
   '<div class="grid g-2" style="margin-bottom:6px"><div>'+
   '<div class="kv"><span class="k">Last synced</span><span class="v">'+(Sync.lastOk?agoTxt(Sync.lastOk):'\u2014')+'</span></div>'+
@@ -7163,7 +7198,7 @@ function installPanelHTML(){
   else if(installEvt)body='<p class="pin-txt">Put Badyet on your home screen. It opens full screen, like any other app.</p><button class="btn btn-primary" data-act="pwa-install">'+I('dl',15)+' Install App</button>';
   else if(isIOS())body='<p class="pin-txt" style="margin:0">In Safari, tap <b>Share</b> '+I('ul',14)+' then <b>Add to Home Screen</b>.</p>';
   else body='<p class="pin-txt" style="margin:0">Open your browser menu <b>\u22ee</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
-  return '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>Install On This Device</h3></div><div class="panel-body">'+body+'</div></div>';
+  return '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>Install On This Device</h3></div><div class="panel-body">'+body+'</div></div>';
 }
 
 /* First read from the sheet (also runs again right after unlocking). */
@@ -7248,8 +7283,8 @@ function pinPanelHTML(){
   return accountPanelHTML()+(Sync.accountsOn?'':pinOnlyPanelHTML());
 }
 function pinOnlyPanelHTML(){
-  if(!Sync.url)return '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>PIN Lock</h3></div><div class="panel-body"><div class="note">Connect your Google Sheet first. The PIN is checked on Google\u2019s side, so it needs the sheet.</div></div></div>';
-  return '<div class="panel" style="margin-bottom:16px"><div class="panel-head"><h3>PIN Lock</h3><span class="badge '+(Sync.pinOn?'b-ok':'b-mut')+'" style="margin-left:auto">'+(Sync.pinOn?'On':'Off')+'</span></div><div class="panel-body">'+
+  if(!Sync.url)return '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>PIN Lock</h3></div><div class="panel-body"><div class="note">Connect your Google Sheet first. The PIN is checked on Google\u2019s side, so it needs the sheet.</div></div></div>';
+  return '<div class="panel" style="margin-bottom:12px"><div class="panel-head"><h3>PIN Lock</h3><span class="badge '+(Sync.pinOn?'b-ok':'b-mut')+'" style="margin-left:auto">'+(Sync.pinOn?'On':'Off')+'</span></div><div class="panel-body">'+
     (Sync.pinOn
       ?'<p class="pin-txt">Your app asks for a PIN on new devices. This device stays unlocked for 30 days, or until you lock it.</p>'+
         '<div class="split-btns"><button class="btn" data-act="pin-set">'+I('edit',15)+' Change PIN</button><button class="btn" data-act="pin-lock">'+I('lock',15)+' Lock Now</button><button class="btn btn-danger" data-act="pin-off">Turn Off</button></div>'
