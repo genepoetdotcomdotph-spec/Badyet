@@ -975,12 +975,30 @@ button.bk-row:hover{background:var(--mist)}
   .bk-card{padding:2px 0 4px}
   .tanks-grid{margin-top:8px}
 }
+
+/* ---- background: slow water-line contours, from the tanks' own wave; themed by --ink, near-invisible behind content ---- */
+#bgWaves{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+#bgWaves i{position:absolute;left:-360px;width:calc(100% + 720px);height:48px;background:var(--ink);opacity:var(--o,.07);
+  -webkit-mask:var(--wv) repeat-x 0 50%/var(--wl,360px) 48px;mask:var(--wv) repeat-x 0 50%/var(--wl,360px) 48px;
+  animation:bgDrift var(--d,60s) linear infinite;will-change:transform}
+#bgWaves i:nth-child(even){animation-direction:reverse}
+@keyframes bgDrift{to{transform:translateX(var(--wl,360px))}}
+:root{--wv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 48' preserveAspectRatio='none'%3E%3Cpath d='M0 24 Q90 6 180 24 T360 24' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E")}
+:root[data-theme="dark"] #bgWaves i{opacity:calc(var(--o,.12) * 1.1)}
+#app{position:relative;z-index:1}
+#sidebar{background:color-mix(in srgb,var(--paper) 88%,transparent)}
+.tank-card{background:transparent}
+.panel{background:color-mix(in srgb,var(--paper) 82%,transparent)}
+@media(max-width:900px){.panel{background:transparent}}
+@media (prefers-reduced-motion:reduce){#bgWaves i{animation:none}}
+@media print{#bgWaves{display:none}}
 </style>
 </head>
 <body>
 <noscript><div style="max-width:640px;margin:40px auto;padding:20px;background:#fbe9ec;border:1px solid #eec6cd;border-radius:12px;font-family:sans-serif;color:#8f2f3f;text-align:center">
 Badyet needs JavaScript to run. Please enable JavaScript in your browser settings and reload this page.
 </div></noscript>
+<div id="bgWaves" aria-hidden="true"><i style="top:3%;--o:.13;--wl:420px;--d:74s"></i><i style="top:11%;--o:.17;--wl:360px;--d:58s"></i><i style="top:19%;--o:.11;--wl:520px;--d:96s"></i><i style="top:27%;--o:.16;--wl:300px;--d:64s"></i><i style="top:35%;--o:.12;--wl:460px;--d:88s"></i><i style="top:43%;--o:.17;--wl:380px;--d:70s"></i><i style="top:51%;--o:.11;--wl:540px;--d:104s"></i><i style="top:59%;--o:.15;--wl:340px;--d:62s"></i><i style="top:67%;--o:.12;--wl:480px;--d:92s"></i><i style="top:75%;--o:.17;--wl:320px;--d:60s"></i><i style="top:83%;--o:.11;--wl:500px;--d:100s"></i><i style="top:91%;--o:.15;--wl:400px;--d:78s"></i></div>
 <div id="app">
   <aside id="sidebar" aria-label="Main navigation">
     <div id="brand"><svg id="brandMark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="118" style="fill:var(--ink)"/><path d="M58 300 C 118 300 128 206 192 206 C 256 206 262 318 320 318 C 374 318 388 236 454 236" style="fill:none;stroke:var(--paper)" stroke-width="34" stroke-linecap="round"/><circle cx="192" cy="206" r="33" style="fill:var(--ink);stroke:var(--paper)" stroke-width="24"/></svg><div id="brandTxt">Badyet</div></div>
